@@ -48,7 +48,7 @@ async function api(url,method='GET',data){
 }
 async function refresh(){products=await api('/api/products');for(const id of Object.keys(cart)){const p=current(id);if(!p||!available(p)||!Number.isSafeInteger(cart[id])||cart[id]<=0)delete cart[id];else cart[id]=Math.min(cart[id],p.status==='disponivel'&&p.stock!==null?p.stock:99)}try{persist()}catch{}}
 function brand(){return '<a href="/" class="brand" data-link><span class="logo-mark">'+icon('bag')+'</span><span>Gab<span>Store</span><b>.</b></span></a>'}
-function header(){return '<div class="topbar"><div class="wrap top-inner"><span>'+icon('pin')+' Teresina, Piauí</span><span>Compre pelo WhatsApp · Entrega ou retirada</span></div></div><header class="site-header"><div class="wrap header-main">'+brand()+'<form id="search-form" class="search-box" role="search">'+icon('search')+'<input id="search" aria-label="Pesquisar produtos" placeholder="O que você está procurando?" value="'+safe(search)+'"><button type="submit" aria-label="Pesquisar">'+icon('arrow')+'</button></form><a class="header-contact" href="'+whatsapp('Olá! Gostaria de saber mais sobre a GabStore.')+'" target="_blank" rel="noopener">'+icon('chat')+'<span>Atendimento</span></a><button id="cart-button" class="cart-button" data-action="open-cart" aria-label="Abrir carrinho">'+icon('bag')+'<span class="cart-label">Carrinho</span><span id="cart-count" class="cart-count">'+count()+'</span></button></div><nav class="nav"><div class="wrap nav-inner">'+['Todos',...categoryList()].map(c=>'<button data-category="'+safe(c)+'" class="nav-item '+(c===category?'active':'')+'">'+safe(c==='Todos'?'Todos os produtos':c)+'</button>').join('')+'</div></nav></header>'}
+function header(){return '<div class="sticky-store"><div class="topbar"><div class="wrap top-inner"><span>'+icon('pin')+' Teresina, Piauí</span><span>Compre pelo WhatsApp · Entrega ou retirada</span></div></div><header class="site-header"><div class="wrap header-main">'+brand()+'<form id="search-form" class="search-box" role="search">'+icon('search')+'<input id="search" aria-label="Pesquisar produtos" placeholder="O que você está procurando?" value="'+safe(search)+'"><button type="submit" aria-label="Pesquisar">'+icon('arrow')+'</button></form><a class="header-contact" href="'+whatsapp('Olá! Gostaria de saber mais sobre a GabStore.')+'" target="_blank" rel="noopener">'+icon('chat')+'<span>Atendimento</span></a><button id="cart-button" class="cart-button" data-action="open-cart" aria-label="Abrir carrinho">'+icon('bag')+'<span class="cart-label">Carrinho</span><span id="cart-count" class="cart-count">'+count()+'</span></button></div></header></div><nav class="nav"><div class="wrap nav-inner">'+['Todos',...categoryList()].map(c=>'<button data-category="'+safe(c)+'" class="nav-item '+(c===category?'active':'')+'">'+safe(c==='Todos'?'Todos os produtos':c)+'</button>').join('')+'</div></nav>'}
 function footer(){return '<footer><div class="wrap footer-inner"><div>'+brand()+'<p>Produtos para a sua rotina, em Teresina, PI.</p></div><div><strong>Como comprar</strong><p>Escolha seus produtos e finalize pelo WhatsApp.</p><a href="'+whatsapp('Olá! Gostaria de tirar uma dúvida.')+'" target="_blank" rel="noopener">86 99496-6480</a></div><div><strong>Entrega e retirada</strong><p>Taxa de entrega de acordo com a localização.<br>Retirada em local combinado.</p></div></div><div class="wrap footer-bottom"><span>© '+new Date().getFullYear()+' GabStore</span><a href="/admin" data-link>Área administrativa</a></div></footer><a class="floating" href="'+whatsapp('Olá! Vim pelo site da GabStore.')+'" target="_blank" rel="noopener" aria-label="Falar com a GabStore pelo WhatsApp">'+icon('chat')+'</a>'}
 function priceHtml(p){return '<div class="prices">'+(p.promo!==null?'<span class="old-price">'+money(p.price)+'</span>':'')+'<strong>'+money(price(p))+'</strong></div>'}
 function statusHtml(p){return '<span class="status '+status(p)+'"><span></span>'+labels[status(p)]+'</span>'}
@@ -58,11 +58,83 @@ function catalog(){const list=visibleProducts();return '<div class="section-head
 function hero(){const featured=products.filter(p=>p.featured&&p.images.length&&available(p));const a=featured.find(p=>p.id==='controle')||featured[0],b=featured.find(p=>p.id==='microfone')||featured[1];return '<section class="hero"><div class="hero-copy"><div class="hero-local">'+icon('pin')+' SUA LOJA EM TERESINA</div><h1>Qualidade, praticidade e <em>preço justo</em> em um só lugar.</h1><p>Tecnologia, ferramentas e utilidades para transformar o seu dia a dia.</p><button class="primary hero-button" data-action="browse">Explorar produtos '+icon('arrow')+'</button></div><div class="hero-visual">'+(a?'<a class="hero-photo main-photo" href="/produto/'+a.id+'" data-link>'+picture(a)+'</a>':'')+(b?'<a class="hero-photo secondary-photo" href="/produto/'+b.id+'" data-link>'+picture(b)+'</a>':'')+'</div></section>'}
 function home(){document.title='GabStore | Sua loja em Teresina';app.innerHTML=header()+'<main class="wrap">'+hero()+'<section class="service-strip"><div>'+icon('truck')+'<span><strong>Entrega em Teresina</strong><small>Taxa de acordo com seu endereço</small></span></div><div>'+icon('pin')+'<span><strong>Retirada combinada</strong><small>Combine um local com a loja</small></span></div><div>'+icon('chat')+'<span><strong>Compra pelo WhatsApp</strong><small>Atendimento direto com a loja</small></span></div></section><section class="categories"><h2>Explore por categoria</h2><div class="categories-grid">'+categoryList().map(c=>'<button class="category-tile '+(category===c?'selected':'')+'" data-category="'+safe(c)+'"><span class="category-icon">'+icon(categoryIcons[categories.indexOf(c)]||'grid')+'</span><span>'+safe(c)+'</span></button>').join('')+'</div></section><section id="catalog" class="catalog">'+catalog()+'</section></main>'+footer();document.querySelector('#sort').value=sort;renderCart()}
 function productPage(id){const p=current(id);if(!p){app.innerHTML=header()+'<main class="wrap empty"><h1>Produto não encontrado</h1><a class="primary" href="/" data-link>Voltar à loja</a></main>'+footer();return}document.title=p.name+' | GabStore';selectedImage=Math.min(selectedImage,Math.max(0,p.images.length-1));const related=products.filter(x=>x.id!==id).sort((a,b)=>Number(b.category===p.category)-Number(a.category===p.category)).slice(0,4);app.innerHTML=header()+'<main class="wrap product-page"><a class="back" href="/" data-link>'+icon('back')+' Voltar aos produtos</a><div class="detail"><div class="gallery"><div class="gallery-main">'+picture(p,'detail-photo',p.images[selectedImage])+'</div><div class="thumbnails">'+p.images.map((src,i)=>'<button class="thumb '+(i===selectedImage?'selected':'')+'" data-image="'+i+'" aria-label="Foto '+(i+1)+'">'+picture(p,'',src)+'</button>').join('')+'</div></div><div class="detail-info"><span class="product-category">'+safe(p.category)+'</span><h1>'+safe(p.name)+'</h1>'+statusHtml(p)+priceHtml(p)+'<p class="description">'+safe(p.description)+'</p><h3>Especificações</h3><ul class="specs">'+p.specs.map(s=>'<li>'+safe(s)+'</li>').join('')+'</ul>'+(p.status==='disponivel'&&p.stock!==null?'<p class="stock">'+p.stock+' unidade(s) em estoque</p>':'')+'<div class="detail-actions"><button class="primary" data-add="'+p.id+'" '+(!available(p)?'disabled':'')+'>'+icon('bag')+' Adicionar ao carrinho</button><a class="whatsapp-btn" href="'+whatsapp('Olá! Tenho interesse em '+p.name+' por '+money(price(p))+'. Pode confirmar a disponibilidade e a entrega?')+'" target="_blank" rel="noopener">'+icon('chat')+' '+(available(p)?'Comprar pelo WhatsApp':'Consultar pelo WhatsApp')+'</a></div><div class="detail-delivery">'+icon('truck')+'<span><strong>Entrega em Teresina, PI</strong><br>Taxa a combinar conforme localização. Retirada em local combinado.</span></div></div></div>'+(related.length?'<section class="catalog"><div class="section-heading"><h2>Você também pode gostar</h2></div><div class="product-grid">'+related.map(card).join('')+'</div></section>':'')+'</main>'+footer();renderCart()}
-function add(id,inc=1){const p=current(id);if(!p||!available(p))return;const next=(cart[id]||0)+inc;const max=p.status==='disponivel'&&p.stock!==null?p.stock:99;if(next>max){toast('Quantidade máxima disponível atingida.');return}if(next<=0)delete cart[id];else cart[id]=next;try{persist()}catch{}const c=document.querySelector('#cart-count');if(c)c.textContent=count();if(cartOpen)renderCart();if(inc>0&&!cartOpen)toast('Produto adicionado ao carrinho.')}
+function flyToCart(button, product) {
+  const target = document.querySelector('#cart-count');
+  const source = button.closest('.product-card, .detail')?.querySelector('.card-photo, .detail-photo');
+  const url = source?.currentSrc || product.images[0];
+  if (!target || !url || !button.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const start = button.getBoundingClientRect();
+  const end = target.getBoundingClientRect();
+  const x = start.left + start.width / 2;
+  const y = start.top + start.height / 2;
+  const dx = end.left + end.width / 2 - x;
+  const dy = end.top + end.height / 2 - y;
+  const mini = new Image();
+  mini.src = url;
+  mini.alt = '';
+  mini.className = 'cart-flight';
+  document.body.appendChild(mini);
+  const move = (a, b, scale) => 'translate3d('+ (x+a) +'px,'+ (y+b) +'px,0) scale('+scale+')';
+  const flight = mini.animate([
+    {transform:move(0,0,0.78), opacity:0.8},
+    {transform:move(dx*0.36,dy*0.56,1), opacity:1, offset:0.43},
+    {transform:move(dx,dy,0.28), opacity:0.92}
+  ], {duration:560, easing:'cubic-bezier(.26,.52,.4,1)'});
+  flight.oncancel = () => mini.remove();
+  flight.onfinish = () => {
+    mini.remove();
+    if (target.isConnected) target.animate(
+      [{transform:'scale(1)'},{transform:'scale(1.28)'},{transform:'scale(1)'}],
+      {duration:230}
+    );
+  };
+}
+
+function add(id, inc=1, button=null) {
+  const p=current(id);
+  if(!p || !available(p)) return;
+  const next=(cart[id]||0)+inc;
+  const max=p.status==='disponivel' && p.stock!==null ? p.stock : 99;
+  if(next>max){toast('Quantidade máxima disponível atingida.');return}
+  if(next<=0) delete cart[id]; else cart[id]=next;
+  try{persist()}catch{}
+  const badge=document.querySelector('#cart-count');
+  if(badge) badge.textContent=count();
+  if(cartOpen) updateDrawer(p, next);
+  else if(inc>0) {
+    if(button) flyToCart(button,p);
+    toast('Produto adicionado ao carrinho.');
+  }
+}
+
+function updateDrawer(product, quantity) {
+  const drawer=document.querySelector('#cart-overlay .drawer');
+  if(!drawer) return;
+  const list=drawer.querySelector('.drawer-list');
+  const row=drawer.querySelector('[data-plus="'+product.id+'"]')?.closest('.cart-row');
+  drawer.querySelector('.drawer-head small').textContent='('+count()+')';
+  if(quantity>0 && row) {
+    row.querySelector('.quantity span').textContent=quantity;
+    row.lastElementChild.textContent=money(price(product)*quantity);
+  } else if(row) {
+    const focusTarget=(row.nextElementSibling || row.previousElementSibling)?.querySelector('[data-plus]');
+    row.remove();
+    if(!count()) {
+      list.innerHTML=emptyCart();
+      drawer.querySelector('.drawer-foot')?.remove();
+      list.querySelector('button').focus({preventScroll:true});
+      return;
+    }
+    focusTarget?.focus({preventScroll:true});
+  }
+  const subtotal=drawer.querySelector('.total strong');
+  if(subtotal) subtotal.textContent=money(total());
+}
 function checkout(){const items=cartItems();if(!items.length)return;const method=document.querySelector('#delivery-method')?.value||'combinar';const location=document.querySelector('#location')?.value.trim()||'';const text=['Olá, GabStore! Gostaria de fazer este pedido:','',...items.map(({p,q})=>q+' × '+p.name+' — '+money(price(p)*q)),'','Subtotal dos produtos: '+money(total()),'Entrega/retirada: '+({combinar:'A combinar',retirada:'Retirada em local combinado',entrega:'Entrega em Teresina'}[method]),...(location?['Bairro/localização: '+location]:[]),'Taxa de entrega (se aplicável): a confirmar.','Pode confirmar a disponibilidade e o valor final?'].join('\n');window.open(whatsapp(text),'_blank','noopener,noreferrer')}
-function renderCart(){const delivery=document.querySelector('#delivery-method')?.value;const locationValue=document.querySelector('#location')?.value;document.querySelector('#cart-overlay')?.remove();if(!cartOpen)return;const items=cartItems();const overlay=document.createElement('div');overlay.id='cart-overlay';overlay.className='overlay';overlay.innerHTML='<div class="drawer" role="dialog" aria-modal="true" aria-label="Carrinho de compras"><div class="drawer-head"><h2>Seu carrinho <small>('+count()+')</small></h2><button class="icon-btn" data-action="close-cart" aria-label="Fechar carrinho">'+icon('x')+'</button></div><div class="drawer-list">'+(items.length?items.map(({p,q})=>'<div class="cart-row">'+picture(p,'cart-photo')+'<div class="cart-row-info"><strong>'+safe(p.name)+'</strong><span>'+money(price(p))+' / un.</span><div class="cart-row-controls"><div class="quantity"><button data-minus="'+p.id+'" aria-label="Diminuir quantidade">'+icon('minus')+'</button><span>'+q+'</span><button data-plus="'+p.id+'" aria-label="Aumentar quantidade">'+icon('plus')+'</button></div><button class="text-btn" data-remove="'+p.id+'">Remover</button></div></div><strong>'+money(price(p)*q)+'</strong></div>').join(''):'<div class="empty"><span class="large-icon">'+icon('bag')+'</span><h3>Seu carrinho está vazio</h3><p>Escolha algo que combine com você.</p><button class="primary" data-action="close-cart">Continuar comprando</button></div>')+'</div>'+(items.length?'<div class="drawer-foot"><label>Como deseja receber?<select id="delivery-method"><option value="combinar">A combinar</option><option value="entrega">Entrega em Teresina</option><option value="retirada">Retirada em local combinado</option></select></label><label>Bairro ou localização (opcional)<input id="location" placeholder="Ex.: Centro"></label><div class="total"><span>Subtotal</span><strong>'+money(total())+'</strong></div><p>Taxa de entrega a confirmar com a loja.</p><button class="whatsapp-btn" data-action="checkout">'+icon('chat')+' Finalizar pelo WhatsApp</button></div>':'')+'</div>';document.body.appendChild(overlay);if(delivery&&overlay.querySelector('#delivery-method'))overlay.querySelector('#delivery-method').value=delivery;if(locationValue&&overlay.querySelector('#location'))overlay.querySelector('#location').value=locationValue;overlay.addEventListener('click',e=>{if(e.target===overlay)closeCart()});}
-function openCart(){lastCartFocus=document.activeElement;cartOpen=true;document.body.classList.add('modal-open');renderCart();document.querySelector('[data-action="close-cart"]')?.focus()}
-function closeCart(){cartOpen=false;document.body.classList.remove('modal-open');document.querySelector('#cart-overlay')?.remove();lastCartFocus?.focus()}
+function emptyCart(){return '<div class="empty"><span class="large-icon">'+icon('bag')+'</span><h3>Seu carrinho está vazio</h3><p>Escolha algo que combine com você.</p><button class="primary" data-action="close-cart">Continuar comprando</button></div>'}
+function renderCart(){if(!cartOpen || document.querySelector('#cart-overlay'))return;const items=cartItems();const overlay=document.createElement('div');overlay.id='cart-overlay';overlay.className='overlay';overlay.innerHTML='<div class="drawer" role="dialog" aria-modal="true" aria-label="Carrinho de compras"><div class="drawer-head"><h2>Seu carrinho <small>('+count()+')</small></h2><button class="icon-btn" data-action="close-cart" aria-label="Fechar carrinho">'+icon('x')+'</button></div><div class="drawer-list">'+(items.length?items.map(({p,q})=>'<div class="cart-row">'+picture(p,'cart-photo')+'<div class="cart-row-info"><strong>'+safe(p.name)+'</strong><span>'+money(price(p))+' / un.</span><div class="cart-row-controls"><div class="quantity"><button data-minus="'+p.id+'" aria-label="Diminuir quantidade">'+icon('minus')+'</button><span>'+q+'</span><button data-plus="'+p.id+'" aria-label="Aumentar quantidade">'+icon('plus')+'</button></div><button class="text-btn" data-remove="'+p.id+'">Remover</button></div></div><strong>'+money(price(p)*q)+'</strong></div>').join(''):emptyCart())+'</div>'+(items.length?'<div class="drawer-foot"><label>Como deseja receber?<select id="delivery-method"><option value="combinar">A combinar</option><option value="entrega">Entrega em Teresina</option><option value="retirada">Retirada em local combinado</option></select></label><label>Bairro ou localização (opcional)<input id="location" placeholder="Ex.: Centro"></label><div class="total"><span>Subtotal</span><strong>'+money(total())+'</strong></div><p>Taxa de entrega a confirmar com a loja.</p><button class="whatsapp-btn" data-action="checkout">'+icon('chat')+' Finalizar pelo WhatsApp</button></div>':'')+'</div>';document.body.appendChild(overlay);overlay.addEventListener('click',e=>{if(e.target===overlay)closeCart()});}
+function openCart(){if(cartOpen)return;lastCartFocus=document.activeElement;cartOpen=true;document.body.classList.add('modal-open');renderCart();document.querySelector('[data-action="close-cart"]')?.focus()}
+function closeCart(){cartOpen=false;document.body.classList.remove('modal-open');document.querySelector('#cart-overlay')?.remove();lastCartFocus?.focus({preventScroll:true});lastCartFocus=null}
 function renderCatalog(scroll=false){const el=document.querySelector('#catalog');if(!el){navigate('/');if(scroll)document.querySelector('#catalog')?.scrollIntoView({behavior:'smooth'});return}el.innerHTML=catalog();document.querySelector('#sort').value=sort;document.querySelectorAll('[data-category]').forEach(b=>{b.classList.toggle('active',b.classList.contains('nav-item')&&b.dataset.category===category);b.classList.toggle('selected',b.classList.contains('category-tile')&&b.dataset.category===category)});if(scroll)el.scrollIntoView({behavior:'smooth',block:'start'})}
 function navigate(path){closeCart();if(location.pathname!==path)history.pushState({},'',path);selectedImage=0;window.scrollTo(0,0);route()}
 function route(){const path=location.pathname;if(path.startsWith('/admin')){adminPage();return}if(path.startsWith('/produto/'))productPage(path.split('/')[2]);else home()}
@@ -75,8 +147,8 @@ document.addEventListener('click',async e=>{
  const link=e.target.closest('[data-link]');if(link&&e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();navigate(link.getAttribute('href'));return}
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.category){category=b.dataset.category;search='';const s=document.querySelector('#search');if(s)s.value='';renderCatalog(true);return}
- if(b.dataset.add){add(b.dataset.add);return}if(b.dataset.minus){add(b.dataset.minus,-1);return}if(b.dataset.plus){add(b.dataset.plus);return}
- if(b.dataset.remove){delete cart[b.dataset.remove];try{persist()}catch{}const c=document.querySelector('#cart-count');if(c)c.textContent=count();renderCart();return}
+ if(b.dataset.add){add(b.dataset.add,1,b);return}if(b.dataset.minus){add(b.dataset.minus,-1);return}if(b.dataset.plus){add(b.dataset.plus);return}
+ if(b.dataset.remove){add(b.dataset.remove,-cart[b.dataset.remove]);return}
  if(b.dataset.image!==undefined){selectedImage=Number(b.dataset.image);productPage(location.pathname.split('/')[2]);return}
  if(b.dataset.edit){adminEditor(current(b.dataset.edit));return}
  if(b.dataset.delete){const p=current(b.dataset.delete);if(!p||!confirm('Excluir "'+p.name+'" do catálogo?'))return;try{await api('/api/admin/products/'+p.id,'DELETE');await refresh();adminDashboard();toast('Produto excluído.')}catch(e){toast(e.message)}return}
