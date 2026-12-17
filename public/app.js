@@ -136,7 +136,32 @@ function renderCart(){if(!cartOpen || document.querySelector('#cart-overlay'))re
 function openCart(){if(cartOpen)return;lastCartFocus=document.activeElement;cartOpen=true;document.body.classList.add('modal-open');renderCart();document.querySelector('[data-action="close-cart"]')?.focus()}
 function closeCart(){cartOpen=false;document.body.classList.remove('modal-open');document.querySelector('#cart-overlay')?.remove();lastCartFocus?.focus({preventScroll:true});lastCartFocus=null}
 function renderCatalog(scroll=false){const el=document.querySelector('#catalog');if(!el){navigate('/');if(scroll)document.querySelector('#catalog')?.scrollIntoView({behavior:'smooth'});return}el.innerHTML=catalog();document.querySelector('#sort').value=sort;document.querySelectorAll('[data-category]').forEach(b=>{b.classList.toggle('active',b.classList.contains('nav-item')&&b.dataset.category===category);b.classList.toggle('selected',b.classList.contains('category-tile')&&b.dataset.category===category)});if(scroll)el.scrollIntoView({behavior:'smooth',block:'start'})}
-function navigate(path){closeCart();if(location.pathname!==path)history.pushState({},'',path);selectedImage=0;window.scrollTo(0,0);route()}
+function navigate(path) {
+  closeCart();
+  if (location.pathname !== path) {
+    history.pushState({}, '', path);
+  }
+  selectedImage = 0;
+  route();
+  if (!path.startsWith('/produto/')) {
+    window.scrollTo(0, 0);
+    return;
+  }
+
+  // Reset only on a new product click, never when switching gallery photos.
+  const detail = document.querySelector('.product-page');
+  if (detail) {
+    detail.tabIndex = -1;
+    detail.focus({preventScroll:true});
+  }
+  const resetTop = () => {
+    if (location.pathname !== path || (detail && !detail.isConnected)) return;
+    window.scrollTo({top:0, left:0, behavior:'instant'});
+  };
+  resetTop();
+  // Let layout and the host router finish their scroll restoration.
+  requestAnimationFrame(() => requestAnimationFrame(resetTop));
+}
 function route(){const path=location.pathname;if(path.startsWith('/admin')){adminPage();return}if(path.startsWith('/produto/'))productPage(path.split('/')[2]);else home()}
 function adminShell(inner){document.title='Painel | GabStore';app.innerHTML='<header class="admin-header"><div class="wrap header-main">'+brand()+'<span>Painel administrativo</span><a class="back" href="/" data-link>'+icon('arrow')+' Ver loja</a>'+(adminAuth?'<button class="secondary" data-action="logout">Sair</button>':'')+'</div></header><main class="wrap admin-main">'+inner+'</main>'}
 async function adminPage(){adminShell('<div class="loading">Verificando sessão…</div>');try{const result=await api('/api/admin/session');adminAuth=result.authenticated;if(!adminAuth){adminShell('<section class="login-card"><span class="category-icon">'+icon('lock')+'</span><h1>Acesso administrativo</h1><p>Entre para gerenciar os produtos da GabStore.</p>'+(!result.configured?'<div class="notice">O administrador precisa configurar ADMIN_PASSWORD no servidor para liberar o acesso.</div>':'')+'<form id="login-form"><label>Senha<input type="password" name="password" required autocomplete="current-password"></label><button class="primary" '+(!result.configured?'disabled':'')+'>Entrar</button><div class="form-error" role="alert"></div></form></section>');return}adminDashboard()}catch(e){adminShell('<div class="empty">'+safe(e.message)+'</div>')}}
