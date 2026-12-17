@@ -25,6 +25,18 @@ if(!db.prepare("SELECT value FROM meta WHERE key='seeded'").get()){
  db.exec('COMMIT');
  }catch(e){db.exec('ROLLBACK');throw e}
 }
+// Import new tools once, including on installations that already have a catalog.
+if (!db.prepare("SELECT 1 FROM meta WHERE key='tools-v1'").get()) {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const insert=db.prepare('INSERT OR IGNORE INTO products VALUES (?,?)');
+    for (const p of seed) {
+      if (['catraca46','precisao115','lemon-tree','eletrica46'].includes(p.id))
+        insert.run(p.id, JSON.stringify(p));
+    }
+    db.exec("INSERT INTO meta VALUES ('tools-v1','1'); COMMIT");
+  } catch(error) { db.exec('ROLLBACK'); throw error }
+}
 const password=process.env.ADMIN_PASSWORD || '';
 if(password && password.length<12)throw new Error('ADMIN_PASSWORD deve ter no mínimo 12 caracteres.');
 const salt=randomBytes(16);

@@ -17,7 +17,13 @@ test('catálogo, autenticação, fotos, CRUD e persistência',async()=>{
  let s=await boot();
  try{
  const initial=await s.call('/api/products');
- assert.equal(initial.data.length,9);
+ assert.equal(initial.data.length,13);
+ for (const [id,price] of Object.entries({catraca46:5700,precisao115:5900,'lemon-tree':8900,eletrica46:11900})) {
+  const kit=initial.data.find(x=>x.id===id);
+  assert.equal(kit.price,price);
+  assert.equal(kit.images.length,2);
+  assert.equal(kit.category,'Ferramentas');
+ }
  assert.equal(initial.data.find(p=>p.id==='controle').price,7900);
  assert.ok(!initial.data.some(p=>p.name.toLowerCase().includes('skate')));
  assert.equal((await s.call('/api/admin/products','POST',{})).status,401);
@@ -41,7 +47,7 @@ test('catálogo, autenticação, fotos, CRUD e persistência',async()=>{
  assert.equal(restored.status,'vendido');assert.equal(restored.promo,800);assert.equal(restored.stock,0);
  const newLogin=await s.call('/api/admin/login','POST',{password});
  assert.equal((await s.call('/api/admin/products/'+id,'DELETE',undefined,newLogin.cookie)).status,200);
- assert.equal((await s.call('/api/products')).data.length,9);
+ assert.equal((await s.call('/api/products')).data.length,13);
  assert.equal((await s.call('/api/admin/logout','POST',{},newLogin.cookie)).status,200);
  assert.equal((await s.call('/api/admin/session','GET',undefined,newLogin.cookie)).data.authenticated,false);
  }finally{await s.close();await rm(dir,{recursive:true,force:true})}

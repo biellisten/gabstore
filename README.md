@@ -1,6 +1,6 @@
 # GabStore — Loja virtual
 
-Catálogo responsivo da GabStore (Teresina, PI), com carrinho e finalização pelo WhatsApp. Sem pagamento online. Nove produtos iniciais e fotografias fornecidas pelo proprietário.
+Catálogo responsivo da GabStore (Teresina, PI), com carrinho e finalização pelo WhatsApp. Sem pagamento online. Treze produtos iniciais e fotografias fornecidas pelo proprietário.
 
 ## Executar localmente
 
@@ -23,7 +23,7 @@ $env:ADMIN_PASSWORD = 'sua-senha-forte-aqui'
 npm start
 ```
 
-A senha não deve ser publicada no GitHub. O estado inicial de disponibilidade é **Consulte disponibilidade**, pois o estoque real não foi informado. Confirme as especificações, condições e acessórios dos produtos antes de divulgar os anúncios. Cada produto começa com uma foto do mosaico fornecido; o painel permite adicionar até 12.
+A senha não deve ser publicada no GitHub. O estado inicial de disponibilidade é **Consulte disponibilidade**, pois o estoque real não foi informado. Confirme as especificações, condições e acessórios dos produtos antes de divulgar os anúncios. Os quatro novos kits incluem capas ilustrativas e as fotos originais; o painel permite adicionar até 12.
 
 ## Publicação
 Este repositório contém a aplicação completa. Hospede em um serviço que execute Node.js 22.13+ com armazenamento persistente e HTTPS. O GitHub Pages sozinho não executa o servidor Node.js; um host estático também não permite o painel central de estoque.
@@ -45,6 +45,6 @@ O carrinho utiliza armazenamento local do navegador. O fechamento monta uma mens
 
 ## Estrutura
 - `server.mjs`: servidor HTTP, API, autenticação e SQLite.
-- `seed.mjs`: nove produtos e categorias iniciais.
+- `seed.mjs`: treze produtos e categorias iniciais.
 - `public/`: interface e fotografias.
 - `test/`: testes da API e da persistência.
